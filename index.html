@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>enshrouded-1-0-crash-startup-diagnostics - Windows Crash and Startup Utility</title>
+<meta name="description" content="Windows utility repository for Enshrouded 1.0 crash and startup diagnostics, minidump and GPU-crash troubleshooting workflows, driver checks, graphics-profile fallback, and launch stability review.">
+<meta name="keywords" content="2026, crash-fix, diagnostics, drivers, enshrouded, enshrouded-1-0, gpu-crash, graphics, launch-fix, minidump, pc, startup, troubleshooting, utility, windows">
+<meta name="author" content="enshrouded-1-0-crash-startup-diagnostics">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="enshrouded-1-0-crash-startup-diagnostics - Windows Crash and Startup Utility">
+<meta property="og:description" content="Diagnose Enshrouded 1.0 crashes, startup problems, minidumps, GPU crash events, driver issues, graphics-profile fallback, and launch stability on Windows.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://github.com/gamesbook2814-ctrl/enshrouded-1-0-crash-startup-diagnostics/releases">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --ink: #172033;
+    --muted: #536078;
+    --line: #e3e8f0;
+    --soft: #f5f8fc;
+    --accent: #dd2476;
+    --accent2: #2575fc;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    padding: 28px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.72;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at top left, rgba(37, 117, 252, 0.12), transparent 32%),
+      radial-gradient(circle at top right, rgba(221, 36, 118, 0.10), transparent 30%),
+      #eef3f9;
+  }
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    box-shadow: 0 24px 70px rgba(23, 32, 51, 0.12);
+    padding: clamp(22px, 5vw, 56px);
+  }
+  h1 {
+    margin: 0 0 16px;
+    font-size: clamp(1.75rem, 4vw, 2.65rem);
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+    color: #101828;
+  }
+  h2 {
+    margin: 38px 0 12px;
+    font-size: clamp(1.28rem, 2.5vw, 1.62rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: #101828;
+  }
+  h3 {
+    margin: 24px 0 8px;
+    font-size: 1.08rem;
+    color: #182437;
+  }
+  p {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  ul, ol {
+    margin: 0 0 18px 22px;
+    padding: 0;
+    color: var(--muted);
+  }
+  li {
+    margin-bottom: 10px;
+  }
+  a {
+    color: #165df5;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .lead {
+    font-size: clamp(1.02rem, 2vw, 1.13rem);
+    color: #3c4a61;
+    max-width: 76ch;
+  }
+  .hero {
+    padding: 8px 0 4px;
+  }
+  .cta {
+    display: inline-block;
+    margin: 10px 0 14px;
+    padding: 17px 28px;
+    border-radius: 999px;
+    color: #ffffff !important;
+    font-weight: 800;
+    font-size: 1.05rem;
+    text-decoration: none;
+    background: linear-gradient(135deg, #ff512f, #dd2476);
+    box-shadow: 0 14px 32px rgba(221, 36, 118, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .cta:hover,
+  .cta:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 18px 38px rgba(221, 36, 118, 0.36);
+  }
+  .cta:focus-visible {
+    outline: 4px solid rgba(37, 117, 252, 0.22);
+    outline-offset: 3px;
+  }
+  .download-box {
+    margin: 18px 0 10px;
+    padding: clamp(18px, 3vw, 26px);
+    border: 1px solid #dce6f4;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #f8fbff, #f2f7ff);
+    box-shadow: 0 10px 24px rgba(37, 117, 252, 0.07);
+  }
+  .download-box p:last-child {
+    margin-bottom: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 14px 0 8px;
+  }
+  .card {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 8px 22px rgba(23, 32, 51, 0.05);
+  }
+  .card h3 {
+    margin-top: 0;
+  }
+  .card p {
+    margin-bottom: 0;
+  }
+  .soft {
+    padding: 20px 22px;
+    border-radius: 18px;
+    background: var(--soft);
+    border: 1px solid #dfe9f5;
+  }
+  .soft p:last-child,
+  .soft ul:last-child,
+  .soft ol:last-child {
+    margin-bottom: 0;
+  }
+  .pill {
+    display: inline-block;
+    margin: 3px 6px 3px 0;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #edf4ff;
+    color: #204b91;
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+  .faq-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .faq-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .faq-item h3 {
+    margin: 0 0 6px;
+  }
+  .faq-item p {
+    margin-bottom: 0;
+  }
+  .footer-note {
+    margin-top: 30px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: #6b778c;
+    font-size: 0.92rem;
+  }
+  @media (max-width: 720px) {
+    body {
+      padding: 14px 10px;
+    }
+    .page {
+      border-radius: 20px;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+    }
+    .cta {
+      display: block;
+      text-align: center;
+      padding: 16px 20px;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="page" role="main">
+  <header class="hero">
+    <h1>🛠️ enshrouded-1-0-crash-startup-diagnostics - Fix Crashes and Start Smoothly</h1>
+    <p class="lead">A Windows utility repository for Enshrouded 1.0 crash and startup diagnostics, minidump and GPU-crash troubleshooting workflows, driver checks, graphics-profile fallback, and launch stability review.</p>
+    <p>
+      <a class="cta" href="https://github.com/gamesbook2814-ctrl/enshrouded-1-0-crash-startup-diagnostics/releases" target="_blank" rel="noopener">Visit this link to download the application</a>
+    </p>
+    <p>This page is written for everyday Windows users. You do not need programming knowledge to use this utility<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>enshrouded-1-0-crash-startup-diagnostics - Windows Crash and Startup Utility</title>
+<meta name="description" content="Windows utility repository for Enshrouded 1.0 crash and startup diagnostics, minidump and GPU-crash troubleshooting workflows, driver checks, graphics-profile fallback, and launch stability review.">
+<meta name="keywords" content="2026, crash-fix, diagnostics, drivers, enshrouded, enshrouded-1-0, gpu-crash, graphics, launch-fix, minidump, pc, startup, troubleshooting, utility, windows">
+<meta name="author" content="enshrouded-1-0-crash-startup-diagnostics">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#eef3f9">
+<meta property="og:title" content="enshrouded-1-0-crash-startup-diagnostics - Windows Crash and Startup Utility">
+<meta property="og:description" content="Diagnose Enshrouded 1.0 crashes, startup problems, minidumps, GPU crash events, driver issues, graphics-profile fallback, and launch stability on Windows.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://github.com/gamesbook2814-ctrl/enshrouded-1-0-crash-startup-diagnostics/releases">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="enshrouded-1-0-crash-startup-diagnostics - Windows Crash and Startup Utility">
+<meta name="twitter:description" content="A Windows diagnostics utility for Enshrouded 1.0 crash, startup, minidump, GPU, driver, and graphics-profile troubleshooting.">
+<style>
+  :root {
+    --ink: #172033;
+    --muted: #536078;
+    --line: #e3e8f0;
+    --soft: #f5f8fc;
+    --accent: #dd2476;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.72;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at top left, rgba(37, 117, 252, 0.12), transparent 32%),
+      radial-gradient(circle at top right, rgba(221, 36, 118, 0.10), transparent 30%),
+      #eef3f9;
+  }
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    box-shadow: 0 24px 70px rgba(23, 32, 51, 0.12);
+    padding: clamp(22px, 5vw, 56px);
+  }
+  h1 {
+    margin: 0 0 16px;
+    font-size: clamp(1.75rem, 4vw, 2.6rem);
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+    color: #101828;
+  }
+  h2 {
+    margin: 38px 0 12px;
+    font-size: clamp(1.26rem, 2.5vw, 1.6rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: #101828;
+  }
+  h3 {
+    margin: 22px 0 8px;
+    font-size: 1.06rem;
+    color: #182437;
+  }
+  p { margin: 0 0 16px; color: var(--muted); font-size: 1rem; }
+  ul, ol { margin: 0 0 18px 22px; padding: 0; color: var(--muted); }
+  li { margin-bottom: 10px; }
+  a { color: #165df5; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .lead {
+    font-size: clamp(1.02rem, 2vw, 1.14rem);
+    color: #3c4a61;
+    max-width: 76ch;
+  }
+  .hero { padding: 8px 0 4px; }
+  .cta {
+    display: inline-block;
+    margin: 10px 0 14px;
+    padding: 17px 28px;
+    border-radius: 999px;
+    color: #ffffff !important;
+    font-weight: 800;
+    font-size: 1.05rem;
+    text-decoration: none;
+    background: linear-gradient(135deg, #ff512f, #dd2476);
+    box-shadow: 0 14px 32px rgba(221, 36, 118, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .cta:hover, .cta:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 18px 38px rgba(221, 36, 118, 0.36);
+  }
+  .cta:focus-visible {
+    outline: 4px solid rgba(37, 117, 252, 0.22);
+    outline-offset: 3px;
+  }
+  .download-box {
+    margin: 18px 0 10px;
+    padding: clamp(18px, 3vw, 26px);
+    border: 1px solid #dce6f4;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #f8fbff, #f2f7ff);
+    box-shadow: 0 10px 24px rgba(37, 117, 252, 0.07);
+  }
+  .download-box p:last-child { margin-bottom: 0; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 14px 0 8px;
+  }
+  .card {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 8px 22px rgba(23, 32, 51, 0.05);
+  }
+  .card h3 { margin-top: 0; }
+  .card p { margin-bottom: 0; }
+  .soft {
+    padding: 20px 22px;
+    border-radius: 18px;
+    background: var(--soft);
+    border: 1px solid #dfe9f5;
+  }
+  .soft p:last-child, .soft ul:last-child, .soft ol:last-child { margin-bottom: 0; }
+  .pill {
+    display: inline-block;
+    margin: 3px 6px 3px 0;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #edf4ff;
+    color: #204b91;
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+  .faq-item { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .faq-item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .faq-item h3 { margin: 0 0 6px; }
+  .faq-item p { margin-bottom: 0; }
+  .note { color: #6b778c; font-size: 0.92rem; }
+  @media (max-width: 720px) {
+    body { padding: 14px 10px; }
+    .page { border-radius: 20px; }
+    .grid { grid-template-columns: 1fr; }
+    .cta { display: block; text-align: center; padding: 16px 20px; }
+  }
+</style>
+</head>
+<body>
+<main class="page" role="main">
+
+  <header class="hero">
+    <h1>🛠️ enshrouded-1-0-crash-startup-diagnostics - Fix Crashes and Start Smoothly</h1>
+    <p class="lead">A Windows utility repository for Enshrouded 1.0 crash and startup diagnostics, minidump and GPU-crash troubleshooting workflows, driver checks, graphics-profile fallback, and launch stability review.</p>
+    <p>
+      <a class="cta" href="https://github.com/gamesbook2814-ctrl/enshrouded-1-0-crash-startup-diagnostics/releases" target="_blank" rel="noopener">Visit this link to download the application</a>
+    </p>
+    <p>Written for everyday Windows users. No programming knowledge is needed, and nothing is installed behind your back. You download the utility, open it, and follow the on-screen prompts.</p>
+  </header>
+
+  <section aria-labelledby="what-it-does">
+    <h2>🔍 What This Utility Does</h2>
+    <p>When Enshrouded 1.0 closes without warning, freezes on the loading screen, or refuses to start at all, the reason is usually hidden in files scattered across your Windows system. This utility gathers those details in one place and turns them into plain-language results, so you can see what actually went wrong instead of guessing.</p>
+    <p>Instead of changing random settings or reinstalling the game, the tool walks through the same checks a support technician would perform, in a sensible order. Each check produces a clear result: everything looks fine, a problem was found, or more information is needed.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>🧾 Minidump Review</h3>
+        <p>Finds the small crash record files Windows saves automatically and reads the basic details: when the crash happened, which program stopped responding, and what Windows blamed at the moment of failure.</p>
+      </div>
+      <div class="card">
+        <h3>🎮 GPU Crash Detection</h3>
+        <p>Checks whether your graphics card dropped out during gameplay or at launch, a very common cause of instant desktop returns and black-screen freezes.</p>
+      </div>
+      <div class="card">
+        <h3>🧩 Driver Check</h3>
+        <p>Lists the graphics and chipset drivers in use, flags suspicious old versions, and shows whether Windows has logged repeated driver failures.</p>
+      </div>
+      <div class="card">
+        <h3>🖼️ Graphics-Profile Fallback</h3>
+        <p>Reviews the saved graphics settings. If a setting is too heavy for your hardware, the utility identifies it and offers a safer fallback profile so the game can at least launch.</p>
+      </div>
+      <div class="card">
+        <h3>🚀 Launch Stability Review</h3>
+        <p>Examines the startup sequence for missing files, blocked folders, and permission problems that stop the game from ever reaching the main menu.</p>
+      </div>
+      <div class="card">
+        <h3>📄 Readable Report</h3>
+        <p>Produces a tidy summary you can keep for yourself, compare against a later run, or hand to a support forum without exposing private information.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="before-you-begin">
+    <h2>✅ Before You Begin</h2>
+    <div class="soft">
+      <ul>
+        <li>Use a Windows 10 or Windows 11 computer with at least 4 GB of free disk space.</li>
+        <li>Log in with an account that has administrator rights, since some checks read system records.</li>
+        <li>Close Enshrouded before running the utility so files are not locked.</li>
+        <li>Allow the tool a few minutes. Crash records near the end of a long play session can be slow to read.</li>
+        <li>Keep your graphics driver installer handy if the driver check suggests an update.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="download-setup">
+    <h2>⬇️ Download and Setup</h2>
+    <div class="download-box">
+      <p><strong>Visit this link to download the application:</strong><br>
+        <a href="https://github.com/gamesbook2814-ctrl/enshrouded-1-0-crash-startup-diagnostics/releases" target="_blank" rel="noopener">https://github.com/gamesbook2814-ctrl/enshrouded-1-0-crash-startup-diagnostics/releases</a>
+      </p>
+      <p>The link opens the releases page for this repository. Select the most recent release at the top of the list, then pick the Windows package under its assets. Save the file to a folder you can find easily, such as Downloads or Desktop.</p>
+      <p>When the transfer finishes, open the folder, then the package. Windows may show a blue or yellow security prompt the first time you open a downloaded file. Choose the option that keeps the file and continues, and confirm any administrator request so the diagnostic checks can read system records.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="how-to-run">
+    <h2>🧭 How to Run a Diagnostic</h2>
+    <ol>
+      <li>Close Enshrouded and any launcher it uses.</li>
+      <li>Start the utility from the folder where you placed it.</li>
+      <li>Confirm the administrator request if Windows asks. This is required for driver and launch checks.</li>
+      <li>On the first screen, choose <strong>Full Diagnostic</strong> if you are unsure which option to pick.</li>
+      <li>Wait while each check runs. A green mark means the check finished; it does not always mean the item is healthy.</li>
+      <li>Read the summary at the end. Items marked in red or orange are the ones to act on first.</li>
+      <li>Use the <strong>Save Report</strong> button so you have a copy before making changes.</li>
+      <li>Apply the suggested fix for one item at a time, then re-run the diagnostic to see whether the result improved.</li>
+    </ol>
+    <p>If you prefer a shorter route, choose <strong>Quick Scan</strong>. It checks only startup and the last recorded crash, which is enough for most sudden failures that appeared after an update.</p>
+  </section>
+
+  <section aria-labelledby="understanding-results">
+    <h2>📊 Understanding Your Results</h2>
+    <h3>Crash recorded at launch</h3>
+    <p>The game stopped before reaching the main menu. Startup-related causes are the likely reason, including blocked folders, a corrupted settings file, or an unfinished update. Run the launch stability check first.</p>
+
+    <h3>Crash recorded during play</h3>
+    <p>The game reached the world and then closed. Graphics pressure, driver faults, and overheating are the usual suspects. Review the GPU crash findings and the graphics-profile fallback suggestion together.</p>
+
+    <h3>Repeated driver faults</h3>
+    <p>Windows is recording the same graphics driver problem more than once. Update the driver from your graphics card maker, then re-run the driver check to confirm the repeated entries have stopped.</p>
+
+    <h3>Settings too heavy for the hardware</h3>
+    <p>The saved graphics profile asks for more than your system can reliably deliver. Accept the fallback profile, confirm the game launches, and then raise one setting at a time until you find the stable limit.</p>
+
+    <h3>No crash record found</h3>
+    <p>Windows may have disabled crash record saving, or the failure may be a startup block rather than a true crash. The launch stability check covers that case and reports what it finds.</p>
+  </section>
+
+  <section aria-labelledby="fix-order">
+    <h2>🧰 Recommended Fix Order</h2>
+    <div class="soft">
+      <ol>
+        <li><strong>Startup first.</strong> A game that cannot launch will never benefit from in-game tuning.</li>
+        <li><strong>Drivers second.</strong> Old or broken graphics drivers cause both crashes and poor performance.</li>
+        <li><strong>Graphics profile third.</strong> Apply the fallback profile, confirm stability, then raise settings slowly.</li>
+        <li><strong>Crash record review last.</strong> Once the basics are healthy, remaining records point to rarer causes.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq">
+    <h2>❓ Common Questions</h2>
+
+    <div class="faq-item">
+      <h3>Do I need to know anything technical?</h3>
+      <p>No. Every result is written in ordinary language, and each suggested action is a single step you can follow. Nothing requires typing commands.</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>Will this change my game or my Windows settings automatically?</h3>
+      <p>The utility reads information and reports it. Changes such as the graphics-profile fallback are offered to you and applied only when you accept them.</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>Why does it ask for administrator permission?</h3>
+      <p>Some Windows records, including driver history and crash folders, are protected. Without that permission those checks would return empty results.</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>Does it connect to the internet?</h3>
+      <p>No. All checks run on your own computer, and the report stays on your machine until you decide where to send it.</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>How often should I run it?</h3>
+      <p>Run it after any crash, and once more after a game update or a driver update. Comparing two reports shows clearly what changed.</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>The utility itself will not open</h3>
+      <p>Re-download the package from the releases page, place it in a normal folder such as Documents, and try again. A partial download is the most frequent cause of an unopenable file.</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>Can I share my report in a support thread?</h3>
+      <p>Yes. Open the saved report first and remove your account name and any folder paths you prefer to keep private, then paste the text.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="topic-coverage">
+    <h2>🏷️ Topic Coverage</h2>
+    <p>
+      <span class="pill">2026</span>
+      <span class="pill">crash-fix</span>
+      <span class="pill">diagnostics</span>
+      <span class="pill">drivers</span>
+      <span class="pill">enshrouded</span>
+      <span class="pill">enshrouded-1-0</span>
+      <span class="pill">gpu-crash</span>
+      <span class="pill">graphics</span>
+      <span class="pill">launch-fix</span>
+      <span class="pill">minidump</span>
+      <span class="pill">pc</span>
+      <span class="pill">startup</span>
+      <span class="pill">troubleshooting</span>
+      <span class="pill">utility</span>
+      <span class="pill">windows</span>
+    </p>
+    <p class="note">Keywords: 2026, crash-fix, diagnostics, drivers, enshrouded, enshrouded-1-0, gpu-crash, graphics, launch-fix, minidump, pc, startup, troubleshooting, utility, windows</p>
+  </section>
+
+</main>
+</body>
+</html>
